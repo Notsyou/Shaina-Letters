@@ -6,6 +6,14 @@ import type { Letter } from "./schema";
 
 const { letters, settings } = schema;
 
+/** e.g. "Nov 29, 7:00 AM" (her time zone) */
+export function formatShort(d: Date) {
+  const tz = process.env.TIMEZONE || "UTC";
+  const date = d.toLocaleDateString("en-US", { timeZone: tz, month: "short", day: "numeric" });
+  const time = d.toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+  return `${date}, ${time}`;
+}
+
 export function formatDate(d: Date) {
   return d.toLocaleString("en-US", {
     timeZone: process.env.TIMEZONE || "UTC",
@@ -36,7 +44,8 @@ export async function notifyPosted(letter: Letter) {
   await sendMail({
     to: s.email,
     subject: "New letter for you",
-    body: `I posted a new letter for you. You can open it on ${formatDate(letter.releaseAt)}.`,
+    // The writer's own words; keep verbatim.
+    body: `Hi baby!\n\nThere's a new letter on its way to you puuu ;p\nit'll be ready at ${formatShort(letter.releaseAt)}. I miss you!`,
     link: siteUrl("/"),
     linkText: "See the countdown",
   });
