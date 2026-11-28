@@ -4,7 +4,7 @@
 @font-face {
   font-family: "My Handwriting";
   src: url("/fonts/handwriting.ttf") format("truetype");
-  size-adjust: 140%; /* the Calligraphr glyphs sit small in their em box */
+  size-adjust: 200%; /* the Calligraphr glyphs sit small in their em box; 200% matches Caveat's x-height */
   font-display: swap;
 }
 
@@ -656,3 +656,6 @@ button { font: inherit; color: inherit; }
 .theme-toggle:hover { transform: translateY(-1px); color: var(--wax); }
 .theme-toggle svg { width: 1.25rem; height: 1.25rem; }
 :root[data-theme="dark"] .admin-theme :is(.btn-plain, .input-box, .editor-surface, .toolbar, .toolbar select) { border-color: var(--a-border-strong); }
+
+/* "My handwriting" has wide gaps between letters; tighten them wherever it's used in a letter */
+.letter-body [style*="My Handwriting"] { letter-spacing: -0.07em; word-spacing: 0.05em; }
