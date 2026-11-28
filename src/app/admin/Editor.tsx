@@ -23,6 +23,7 @@ type Props = {
 
 const FONTS = [
   { label: "Handwriting", value: "" },
+  { label: "My handwriting", value: "My Handwriting, Caveat" },
   { label: "Fancy script", value: "Homemade Apple" },
   { label: "Serif", value: "Cormorant Garamond" },
   { label: "Typewriter", value: "Special Elite" },
