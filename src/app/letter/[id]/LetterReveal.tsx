@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import LocalDate from "@/components/LocalDate";
 import { SealEmblem } from "@/components/Envelope";
+import WordMeaning from "./WordMeaning";
 
 type Stage = "sealed" | "opening" | "done" | "read";
 
@@ -49,6 +50,7 @@ export default function LetterReveal(props: { alreadyOpened: boolean; title: str
         </div>
         {props.title && <h2 className="letter-title">{props.title}</h2>}
         <div className="letter-body" dangerouslySetInnerHTML={{ __html: props.html }} />
+        <WordMeaning />
       </article>
       {props.children}
     </>

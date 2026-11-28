@@ -15,6 +15,7 @@ export default async function EditLetter({ params }: { params: Promise<{ id: str
   const [l] = await db.select().from(schema.letters).where(eq(schema.letters.id, id));
   if (!l) notFound();
   const reacts = await db.select().from(schema.reactions).where(eq(schema.reactions.letterId, id));
+  const stickerUrls = new Map((await db.select().from(schema.stickers)).map((s) => [`sticker:${s.id}`, s.url]));
   const reps = await db.select().from(schema.replies).where(eq(schema.replies.letterId, id)).orderBy(asc(schema.replies.createdAt));
 
   return (
@@ -23,7 +24,21 @@ export default async function EditLetter({ params }: { params: Promise<{ id: str
       <div className="help" style={{ marginTop: 0, marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.8rem", flexWrap: "wrap" }}>
         <span>
           {l.firstOpenedAt ? <>💌 Shai opened this on <LocalDate iso={l.firstOpenedAt.toISOString()} withTime />.</> : "Shai hasn't opened this one yet."}
-          {reacts.length > 0 && <> Reactions: <span style={{ fontStyle: "normal" }}>{reacts.map((r) => r.emoji).join(" ")}</span></>}
+          {reacts.length > 0 && (
+            <>
+              {" "}Reactions:{" "}
+              <span style={{ fontStyle: "normal" }}>
+                {reacts.map((r) =>
+                  stickerUrls.has(r.emoji) ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={r.id} src={stickerUrls.get(r.emoji)} alt="sticker" className="sticker-inline" />
+                  ) : (
+                    <span key={r.id}>{r.emoji} </span>
+                  ),
+                )}
+              </span>
+            </>
+          )}
         </span>
         {l.firstOpenedAt && (
           <form action={resealLetter.bind(null, l.id)}>

@@ -8,6 +8,7 @@ import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import { PhotoImage, PHOTO_SIZES } from "./PhotoImage";
+import { Meaning } from "./Meaning";
 import { autosaveLetter, deleteLetter, saveLetter } from "./actions";
 import { SEALS } from "@/lib/constants";
 import { SealEmblem } from "@/components/Envelope";
@@ -115,6 +116,19 @@ function Toolbar({ editor, onUpload, uploading }: { editor: TEditor; onUpload: (
       ))}
       <input type="color" title="Any color" onChange={(e) => chain().setColor(e.target.value).run()} />
       <span className="sep" />
+      {b("📖 Meaning", "Give the selected word your own meaning (she taps it to read it)", editor.isActive("meaning"), () => {
+        const current = (editor.getAttributes("meaning").meaning as string | undefined) ?? "";
+        if (editor.state.selection.empty && !current) {
+          alert("Select the word first, then press 📖 Meaning.");
+          return;
+        }
+        const next = prompt("What does this word mean? (leave empty to remove the meaning)", current);
+        if (next === null) return;
+        const clean = next.trim().slice(0, 500);
+        if (clean) chain().extendMarkRange("meaning").setMeaning(clean).run();
+        else chain().extendMarkRange("meaning").unsetMeaning().run();
+      })}
+      <span className="sep" />
       <label className="tb" title="Add a photo">
         {uploading ? "⏳" : "🖼 Photo"}
         <input
@@ -179,6 +193,7 @@ export default function Editor(props: Props) {
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       TextStyleKit,
       PhotoImage,
+      Meaning,
     ],
     content: props.content,
     editorProps: { attributes: { class: "letter-body" } },

@@ -12,7 +12,7 @@ import Reactions from "./Reactions";
 import ReplyForm from "./ReplyForm";
 import LocalDate from "@/components/LocalDate";
 
-const { letters, reactions, replies } = schema;
+const { letters, reactions, replies, stickers } = schema;
 
 export default async function LetterPage({ params }: { params: Promise<{ id: string }> }) {
   const role = await requireReader();
@@ -47,6 +47,7 @@ export default async function LetterPage({ params }: { params: Promise<{ id: str
   // Released (or the admin is previewing): now it's safe to load the content.
   const [letter] = await db.select().from(letters).where(eq(letters.id, id));
   const myReactions = await db.select({ emoji: reactions.emoji }).from(reactions).where(eq(reactions.letterId, id));
+  const stickerList = await db.select({ id: stickers.id, url: stickers.url }).from(stickers).orderBy(stickers.id);
   const myReplies = await db.select().from(replies).where(eq(replies.letterId, id)).orderBy(asc(replies.createdAt));
 
   let alreadyOpened = !!meta.firstOpenedAt;
@@ -86,7 +87,7 @@ export default async function LetterPage({ params }: { params: Promise<{ id: str
         emblem={letter.seal}
       >
         <div className="after-letter">
-          <Reactions letterId={id} active={myReactions.map((r) => r.emoji)} />
+          <Reactions letterId={id} active={myReactions.map((r) => r.emoji)} stickers={stickerList} />
           <div className="paper-card reply-box">
             <h3>Reply</h3>
             <ReplyForm letterId={id} />

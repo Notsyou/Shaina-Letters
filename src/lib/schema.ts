@@ -44,6 +44,13 @@ export const settings = pgTable("settings", {
   notifyReleased: boolean("notify_released").notNull().default(false),
 });
 
+export const stickers = pgTable("stickers", {
+  id: serial("id").primaryKey(),
+  url: text("url").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type Letter = typeof letters.$inferSelect;
+export type Sticker = typeof stickers.$inferSelect;
 export type Reply = typeof replies.$inferSelect;
 export type Settings = typeof settings.$inferSelect;

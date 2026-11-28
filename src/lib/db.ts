@@ -44,6 +44,14 @@ const MIGRATIONS: string[] = [
   `,
   // 1: per-letter wax-seal stamp
   `ALTER TABLE letters ADD COLUMN IF NOT EXISTS seal TEXT NOT NULL DEFAULT 'S';`,
+  // 2: her stickers, used as reactions (a reaction's emoji is then "sticker:<id>")
+  `
+  CREATE TABLE IF NOT EXISTS stickers (
+    id SERIAL PRIMARY KEY,
+    url TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+  `,
 ];
 
 type RawExec = (sql: string) => Promise<unknown>;

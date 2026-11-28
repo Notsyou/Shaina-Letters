@@ -113,3 +113,22 @@ export async function markReplySeen(id: number) {
   await db.update(replies).set({ seenByAdmin: true }).where(eq(replies.id, id));
   revalidatePath("/admin", "layout");
 }
+
+/** Her stickers (reaction options). The image is uploaded first via /api/upload?kind=sticker. */
+export async function addSticker(url: string): Promise<{ error?: string }> {
+  await requireAdmin();
+  const ok = /^https:\/\/res\.cloudinary\.com\/[\w-]+\/image\/upload\/[\w\/.,-]+$/.test(url) || /^\/api\/uploads\/[a-f0-9]{24}\.(jpg|png|webp|gif)$/.test(url);
+  if (!ok) return { error: "That upload didn't give a usable image link." };
+  const db = await getDb();
+  await db.insert(schema.stickers).values({ url });
+  revalidatePath("/admin/stickers");
+  return {};
+}
+
+export async function deleteSticker(id: number) {
+  await requireAdmin();
+  const db = await getDb();
+  await db.delete(schema.reactions).where(eq(schema.reactions.emoji, `sticker:${id}`));
+  await db.delete(schema.stickers).where(eq(schema.stickers.id, id));
+  revalidatePath("/admin/stickers");
+}

@@ -287,7 +287,7 @@ button { font: inherit; color: inherit; }
 
 /* ───────── Reactions & replies ───────── */
 .after-letter { max-width: 760px; margin: 2.6rem auto 0; animation: fadeUp 0.8s 0.6s both; }
-.reactions { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+.reactions { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; max-width: calc(8 * 3rem + 7 * 0.6rem); margin: 0 auto; } /* 8 + 7 rows */
 .reaction {
   border: 1px solid rgba(93, 106, 150, 0.35); background: var(--reaction-bg);
   border-radius: 999px; font-size: 1.45rem; width: 3rem; height: 3rem; cursor: pointer;
@@ -530,7 +530,7 @@ button { font: inherit; color: inherit; }
   .letter-body h3 { font-size: 1.6rem; }
   .letter-paper { padding-right: 1.1rem; }
   .letter-body img { max-width: 100%; padding: 8px 8px 28px; }
-  .reactions { gap: 0.4rem; flex-wrap: nowrap; }
+  .reactions { gap: 0.5rem; max-width: calc(5 * 2.6rem + 4 * 0.5rem); } /* 3 rows of 5 */
   .reaction { width: 2.6rem; height: 2.6rem; font-size: 1.25rem; }
   .paper-card { padding: 1.2rem 1.1rem; }
   .reply-box { margin-top: 1.8rem; }
@@ -681,3 +681,54 @@ button { font: inherit; color: inherit; }
 .photo-node.resizing .photo-size-badge { display: block; }
 .photo-node.resizing { user-select: none; }
 .toolbar .tb-label { font-size: 0.85rem; color: var(--ink-soft); padding: 0 0.2rem; white-space: nowrap; }
+
+/* ───────── Word meanings ───────── */
+.letter-body [data-meaning] {
+  text-decoration: underline dotted color-mix(in srgb, var(--wax) 70%, transparent);
+  text-decoration-thickness: 2px; text-underline-offset: 0.18em; cursor: help;
+}
+.word-pop {
+  position: fixed; z-index: 60; padding: 0.85rem 1rem 0.9rem; border-radius: 10px;
+  background: var(--paper-light); color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink-soft) 30%, transparent);
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.12);
+  font-family: var(--font-serif); font-size: 1rem; line-height: 1.4;
+  animation: fadeUp 0.18s ease both; max-height: 50vh; overflow: auto;
+}
+.word-pop-close {
+  position: absolute; top: 0.25rem; right: 0.45rem; border: 0; background: none; cursor: pointer;
+  font-size: 1.35rem; line-height: 1; color: var(--ink-soft); padding: 0.2rem;
+}
+.word-pop-word { font-family: var(--font-hand); font-size: 1.6rem; color: var(--wax); line-height: 1.1; padding-right: 1.4rem; margin-bottom: 0.3rem; }
+.word-pop-phon { font-family: var(--font-serif); font-size: 0.9rem; color: var(--ink-soft); margin-left: 0.5rem; }
+.word-pop-own { margin: 0; font-family: var(--font-hand); font-size: 1.35rem; line-height: 1.3; white-space: pre-wrap; }
+.word-pop-note { margin: 0; font-style: italic; color: var(--ink-soft); }
+.word-pop-senses { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.word-pop-senses em { color: var(--ink-soft); margin-right: 0.15rem; }
+
+/* ───────── Sticker reactions ───────── */
+.sticker-reactions {
+  display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center;
+  margin: 1rem auto 0; max-width: calc(6 * 4rem + 5 * 0.6rem);
+}
+.sticker-reaction {
+  width: 4rem; height: 4rem; padding: 0.3rem; border-radius: 14px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--ink-soft) 30%, transparent); background: var(--reaction-bg);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sticker-reaction img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.sticker-reaction:hover { transform: translateY(-2px) scale(1.05); }
+.sticker-reaction:active { transform: scale(0.92); }
+.sticker-reaction.on { background: var(--wax-tint); border-color: var(--wax); box-shadow: 0 0 0 3px rgba(208, 87, 138, 0.18); }
+.sticker-inline { height: 1.6rem; width: auto; vertical-align: middle; margin-right: 0.2rem; }
+.sticker-upload { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 0.4rem 0 1.4rem; }
+.sticker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1rem; }
+.sticker-tile {
+  display: grid; justify-items: center; gap: 0.6rem; padding: 0.8rem;
+  border: 1px solid var(--a-border, #e2e2e2); border-radius: 10px; background: var(--a-surface, #fafafa);
+}
+.sticker-tile img { width: 88px; height: 88px; object-fit: contain; }
+@media (max-width: 560px) {
+  .sticker-reactions { gap: 0.5rem; max-width: calc(4 * 3.6rem + 3 * 0.5rem); }
+  .sticker-reaction { width: 3.6rem; height: 3.6rem; }
+}

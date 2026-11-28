@@ -15,6 +15,7 @@ export function cleanLetterHtml(html: string) {
       "*": ["style"],
       img: ["src", "alt", "title"],
       a: ["href", "target", "rel"],
+      span: ["data-meaning"], // the writer's own meaning for a word
     },
     allowedStyles: {
       "*": { ...textStyles, "text-align": [/^(left|right|center|justify)$/] },

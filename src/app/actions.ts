@@ -6,9 +6,9 @@ import { revalidatePath } from "next/cache";
 import { checkPassword, endSession, requireReader, startSession } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
 import { notifyAdmin } from "@/lib/notify";
-import { REACTIONS } from "@/lib/constants";
+import { REACTIONS, stickerIdOf } from "@/lib/constants";
 
-const { letters, reactions, replies, settings } = schema;
+const { letters, reactions, replies, settings, stickers } = schema;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -41,8 +41,13 @@ async function assertOpenable(letterId: number) {
 }
 
 export async function toggleReaction(letterId: number, emoji: string) {
-  if (!REACTIONS.includes(emoji)) return;
+  const stickerId = stickerIdOf(emoji);
+  if (!REACTIONS.includes(emoji) && stickerId === null) return;
   const { db } = await assertOpenable(letterId);
+  if (stickerId !== null) {
+    const [s] = await db.select({ id: stickers.id }).from(stickers).where(eq(stickers.id, stickerId));
+    if (!s) return;
+  }
   const removed = await db
     .delete(reactions)
     .where(and(eq(reactions.letterId, letterId), eq(reactions.emoji, emoji)))

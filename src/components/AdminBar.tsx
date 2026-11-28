@@ -14,6 +14,7 @@ export default async function AdminBar({ title }: { title: string }) {
         <Link className="btn-plain" href="/admin/replies">
           Replies{unseen.length > 0 && <span className="dot">{unseen.length}</span>}
         </Link>
+        <Link className="btn-plain" href="/admin/stickers">Stickers</Link>
         <Link className="btn-plain" href="/">View site</Link>
         <Link className="btn-wax" href="/admin/new">✒ New letter</Link>
         <form action={logout}>
