@@ -47,7 +47,7 @@ export async function notifyPosted(letter: Letter) {
     // The writer's own words; keep verbatim.
     body: `Hi baby!\n\nThere's a new letter on its way to you puuu ;p\nit'll be ready at ${formatShort(letter.releaseAt)}. I miss you!`,
     link: siteUrl("/"),
-    linkText: "See the countdown",
+    linkText: "Watch the countdown",
   });
 }
 
@@ -75,7 +75,7 @@ export async function tick() {
       // The writer's own words; keep verbatim.
       body: `HI BABY!\nIt's ${formatShort(l.releaseAt)}. THE LETTER IS READY PUU ;)`,
       link: siteUrl(`/letter/${l.id}`),
-      linkText: "Open your letter",
+      linkText: "Click me!",
     });
   }
   return { released: due.length };
