@@ -294,8 +294,10 @@ export default function Editor(props: Props) {
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed");
+      const text = await res.text();
+      let data: { url?: string; error?: string } = {};
+      try { data = JSON.parse(text); } catch {}
+      if (!res.ok || !data.url) throw new Error(data.error || `Upload failed (HTTP ${res.status}${text ? ": " + text.slice(0, 120) : ", empty response"})`);
       editor.chain().focus().setImage({ src: data.url, alt: "" }).run();
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Upload failed");

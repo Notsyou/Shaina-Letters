@@ -9,6 +9,17 @@ const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png",
 const MAX = 10 * 1024 * 1024;
 
 export async function POST(req: Request) {
+  try {
+    return await handle(req);
+  } catch (e) {
+    console.error("[upload]", e);
+    const err = e as { message?: string; error?: { message?: string }; http_code?: number };
+    const detail = err?.error?.message || err?.message || String(e);
+    return NextResponse.json({ error: `Upload failed: ${detail}` }, { status: 500 });
+  }
+}
+
+async function handle(req: Request) {
   if ((await getRole()) !== "admin") return NextResponse.json({ error: "Not allowed" }, { status: 401 });
   const form = await req.formData();
   const file = form.get("file");
@@ -23,7 +34,7 @@ export async function POST(req: Request) {
     const result = await new Promise<{ secure_url: string }>((resolve, reject) => {
       cloudinary.uploader
         .upload_stream({ folder: "shais-letters", resource_type: "image", transformation: [{ width: 1600, crop: "limit", quality: "auto", fetch_format: "auto" }] }, (err, res) =>
-          err || !res ? reject(err) : resolve(res),
+          err || !res ? reject(err ?? new Error("Cloudinary returned no result")) : resolve(res),
         )
         .end(bytes);
     });
