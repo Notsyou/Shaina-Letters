@@ -20,7 +20,8 @@ function escapeHtml(s: string) {
 }
 
 /** A small vintage-looking email. `body` is plain text; blank lines become paragraphs. */
-export async function sendMail(opts: { to: string; subject: string; body: string; linkText?: string; link?: string }) {
+/** Returns true if the email was handed off successfully. */
+export async function sendMail(opts: { to: string; subject: string; body: string; linkText?: string; link?: string }): Promise<boolean> {
   const paragraphs = opts.body
     .split(/\n{2,}/)
     .map((p) => `<p style="margin:0 0 14px">${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
@@ -36,20 +37,47 @@ export async function sendMail(opts: { to: string; subject: string; body: string
     </div>
   </div>`;
 
+  const text = opts.body + (opts.link ? `\n\n${opts.link}` : "");
+
+  // Render's free plan blocks SMTP, so in production emails go through the Google Apps Script
+  // relay (apps-script/mail-relay.gs), which sends them from the writer's own Gmail over HTTPS.
+  const relay = process.env.MAIL_RELAY_URL;
+  if (relay) {
+    try {
+      const res = await fetch(relay, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ secret: process.env.MAIL_RELAY_SECRET, to: opts.to, subject: opts.subject, text, html, name: "Shai's Letters" }),
+        redirect: "follow",
+        signal: AbortSignal.timeout(20_000),
+      });
+      const raw = await res.text();
+      let data: { ok?: boolean; error?: string } = {};
+      try { data = JSON.parse(raw); } catch {}
+      if (!data.ok) throw new Error(data.error || `relay HTTP ${res.status}: ${raw.slice(0, 200)}`);
+      return true;
+    } catch (err) {
+      console.error(`[mail] FAILED via relay: to=${opts.to} subject="${opts.subject}":`, err);
+      return false;
+    }
+  }
+
   const t = getTransport();
   if (!t) {
     console.log(`[mail:not-configured] to=${opts.to} subject="${opts.subject}"\n${opts.body}`);
-    return;
+    return false;
   }
   try {
     await t.sendMail({
       from: `"Shai's Letters" <${process.env.GMAIL_USER}>`,
       to: opts.to,
       subject: opts.subject,
-      text: opts.body + (opts.link ? `\n\n${opts.link}` : ""),
+      text,
       html,
     });
+    return true;
   } catch (err) {
-    console.error("[mail] failed to send", err);
+    console.error(`[mail] FAILED via SMTP: to=${opts.to} subject="${opts.subject}":`, err);
+    return false;
   }
 }
