@@ -20,6 +20,11 @@ function escapeHtml(s: string) {
 }
 
 /** A small vintage-looking email. `body` is plain text; blank lines become paragraphs. */
+/** Non-ASCII characters (emojis, ñ, …) as HTML entities, e.g. 🫶 → &#x1faf6;: plain ASCII survives any mail relay. */
+function asciiHtml(html: string) {
+  return Array.from(html, (ch) => (ch.codePointAt(0)! > 126 ? `&#x${ch.codePointAt(0)!.toString(16)};` : ch)).join("");
+}
+
 /** Returns true if the email was handed off successfully. */
 export async function sendMail(opts: { to: string; subject: string; body: string; linkText?: string; link?: string }): Promise<boolean> {
   const paragraphs = opts.body
@@ -49,7 +54,7 @@ export async function sendMail(opts: { to: string; subject: string; body: string
         headers: { "Content-Type": "application/json; charset=utf-8" },
         // Escape every non-ASCII character (emojis, ñ, …) as \uXXXX: Apps Script can misread raw
         // UTF-8 in a POST body, which turned the 🫶🤍 in the email header into "????".
-        body: JSON.stringify({ secret: process.env.MAIL_RELAY_SECRET, to: opts.to, subject: opts.subject, text, html, name: "Shai's Letters" }).replace(
+        body: JSON.stringify({ secret: process.env.MAIL_RELAY_SECRET, to: opts.to, subject: opts.subject, text, html: asciiHtml(html), name: "Shai's Letters" }).replace(
           /[\u007f-\uffff]/g,
           (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
         ),

@@ -43,7 +43,7 @@ export async function notifyPosted(letter: Letter) {
   if (!s.notifyPosted || !s.email) return;
   await sendMail({
     to: s.email,
-    subject: "New letter for you",
+    subject: "You've got mail! baby B)",
     // The writer's own words; keep verbatim.
     body: `Hi baby!\n\nThere's a new letter on its way to you puuu ;p\nit'll be ready at ${formatShort(letter.releaseAt)}. I miss you!`,
     link: siteUrl("/"),
@@ -71,8 +71,9 @@ export async function tick() {
     if (claimed.length === 0 || !s.notifyReleased || !s.email) continue;
     await sendMail({
       to: s.email,
-      subject: "Your letter is ready",
-      body: `You can open your letter now :)`,
+      subject: "The letter is released baby :>",
+      // The writer's own words; keep verbatim.
+      body: `HI BABY!\nIt's ${formatShort(l.releaseAt)}. THE LETTER IS READY PUU ;)`,
       link: siteUrl(`/letter/${l.id}`),
       linkText: "Open your letter",
     });
