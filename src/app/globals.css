@@ -659,3 +659,25 @@ button { font: inherit; color: inherit; }
 
 /* "My handwriting" has wide gaps between letters; tighten them wherever it's used in a letter */
 .letter-body [style*="My Handwriting"] { letter-spacing: -0.07em; word-spacing: 0.05em; }
+
+/* ───────── Photo sizes ─────────
+   A sized photo carries style="width: NN%" (share of the letter's writing width);
+   unsized photos keep the default polaroid size above. */
+.letter-body img[style*="width"], .letter-body img.sized { max-width: 100%; }
+.editor-surface .photo-node { position: relative; }
+.editor-surface .photo-node img { transition: none; }
+.editor-surface .photo-node.selected img { outline: 3px solid rgba(208, 87, 138, 0.55); outline-offset: 2px; }
+.photo-handle {
+  display: none; position: absolute; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--wax); border: 3px solid var(--paper-letter); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  cursor: nwse-resize; touch-action: none; z-index: 2;
+}
+.photo-size-badge {
+  display: none; position: absolute; left: 50%; top: 0.5rem; transform: translateX(-50%); z-index: 2;
+  font: 600 0.8rem/1 system-ui, sans-serif; padding: 0.3rem 0.55rem; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7); color: #fff; pointer-events: none;
+}
+.photo-node.selected .photo-handle, .photo-node.resizing .photo-handle { display: block; }
+.photo-node.resizing .photo-size-badge { display: block; }
+.photo-node.resizing { user-select: none; }
+.toolbar .tb-label { font-size: 0.85rem; color: var(--ink-soft); padding: 0 0.2rem; white-space: nowrap; }

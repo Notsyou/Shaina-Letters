@@ -7,7 +7,7 @@ import { useEditor, EditorContent, type Editor as TEditor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
-import Image from "@tiptap/extension-image";
+import { PhotoImage, PHOTO_SIZES } from "./PhotoImage";
 import { autosaveLetter, deleteLetter, saveLetter } from "./actions";
 import { SEALS } from "@/lib/constants";
 import { SealEmblem } from "@/components/Envelope";
@@ -129,6 +129,17 @@ function Toolbar({ editor, onUpload, uploading }: { editor: TEditor; onUpload: (
           }}
         />
       </label>
+      {editor.isActive("image") && (
+        <>
+          <span className="sep" />
+          <span className="tb-label">Photo size</span>
+          {PHOTO_SIZES.map((p) =>
+            b(p.label, p.title, (editor.getAttributes("image").width ?? null) === p.width, () =>
+              chain().updateAttributes("image", { width: p.width }).run(),
+            ),
+          )}
+        </>
+      )}
       <span className="sep" />
       {b("↶", "Undo", false, () => chain().undo().run())}
       {b("↷", "Redo", false, () => chain().redo().run())}
@@ -167,7 +178,7 @@ export default function Editor(props: Props) {
       StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false } }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       TextStyleKit,
-      Image,
+      PhotoImage,
     ],
     content: props.content,
     editorProps: { attributes: { class: "letter-body" } },

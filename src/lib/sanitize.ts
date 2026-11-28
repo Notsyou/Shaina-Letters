@@ -18,6 +18,7 @@ export function cleanLetterHtml(html: string) {
     },
     allowedStyles: {
       "*": { ...textStyles, "text-align": [/^(left|right|center|justify)$/] },
+      img: { width: [/^(?:[2-9]\d|100)(?:\.\d+)?%$/] }, // photo size: 20–100% of the letter
     },
     allowedSchemes: ["https", "http", "mailto"],
     allowedSchemesByTag: { img: ["https", "http"] },
