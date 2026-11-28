@@ -46,8 +46,13 @@ export async function sendMail(opts: { to: string; subject: string; body: string
     try {
       const res = await fetch(relay, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ secret: process.env.MAIL_RELAY_SECRET, to: opts.to, subject: opts.subject, text, html, name: "Shai's Letters" }),
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        // Escape every non-ASCII character (emojis, ñ, …) as \uXXXX: Apps Script can misread raw
+        // UTF-8 in a POST body, which turned the 🫶🤍 in the email header into "????".
+        body: JSON.stringify({ secret: process.env.MAIL_RELAY_SECRET, to: opts.to, subject: opts.subject, text, html, name: "Shai's Letters" }).replace(
+          /[\u007f-\uffff]/g,
+          (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
+        ),
         redirect: "follow",
         signal: AbortSignal.timeout(20_000),
       });
